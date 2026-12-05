@@ -70,20 +70,21 @@ CONDITIONS = {
     "snowshowersandthunder": "lightning-rainy",
 }
 
-# Most conditions may have the suffix "_day" or "_night". Updating CONDITIONS to
-# include them.
+# Symbols with a sun or moon come in variants with the suffix "_day", "_night"
+# or "_polartwilight". Updating CONDITIONS to include them.
+# https://github.com/metno/weathericons/tree/main/weather#variants
+_SUFFIXES = ("_day", "_night", "_polartwilight")
 _VARIATIONS = {}
 for key, value in CONDITIONS.items():
-    # ignore keys with values specific for night or day
+    # ignore keys that already carry a suffix
     # their values may be night or day specific
-    if key.endswith("_day") or key.endswith("_night"):
+    if key.endswith(_SUFFIXES):
         continue
-    
-    # don't overwrite existing day or night conditions 
-    if not key + "_day" in CONDITIONS:
-        _VARIATIONS[key + "_day"] = value
-    if not key + "_night" in CONDITIONS:
-        _VARIATIONS[key + "_night"] = value
+
+    # don't overwrite existing variant-specific conditions
+    for suffix in _SUFFIXES:
+        if key + suffix not in CONDITIONS:
+            _VARIATIONS[key + suffix] = value
 CONDITIONS.update(_VARIATIONS)
 del _VARIATIONS
 
