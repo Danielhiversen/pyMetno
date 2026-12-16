@@ -3,6 +3,7 @@
 import asyncio
 import copy
 import datetime as dt
+from zoneinfo import ZoneInfo
 
 import aiohttp
 import pytest
@@ -748,6 +749,39 @@ async def test_current_weather_beyond_final_timestamp_is_empty(
     await weather.fetch_data()
     now[0] = dt.datetime(2026, 1, 2, 3, 0, 0, 1, tzinfo=UTC)
     assert weather.get_current_weather() == {}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "current",
+    [
+        # 00:30 CEST on 25 October 2026; clocks go back at 01:00 UTC.
+        pytest.param(dt.datetime(2026, 10, 24, 22, 30, tzinfo=UTC), id="dst-ends"),
+        # 00:30 CET on 28 March 2027; clocks go forward at 01:00 UTC.
+        pytest.param(dt.datetime(2027, 3, 27, 23, 30, tzinfo=UTC), id="dst-starts"),
+    ],
+)
+async def test_hourly_forecast_steps_real_hours_across_dst(
+    now: list[dt.datetime], current: dt.datetime
+) -> None:
+    first = current.replace(minute=0)
+    payload = copy.deepcopy(PAYLOAD)
+    payload["properties"]["timeseries"] = [
+        {
+            "time": (first + dt.timedelta(hours=k)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "data": {"instant": {"details": {"air_temperature": float(k)}}},
+        }
+        for k in range(8)
+    ]
+    weather, _ = client(Response(payload=payload))
+    await weather.fetch_data()
+    now[0] = current
+    forecast = weather.get_forecast(
+        ZoneInfo("Europe/Stockholm"), hourly=True, range_stop=6
+    )
+    assert [(entry["datetime"], entry["temperature"]) for entry in forecast] == [
+        ((first + dt.timedelta(hours=k)).isoformat(), float(k)) for k in range(1, 6)
+    ]
 
 
 @pytest.mark.asyncio
