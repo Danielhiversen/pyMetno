@@ -329,9 +329,11 @@ class MetWeatherData:
         if hourly:
             if(range_stop is None):
                 range_stop = 25
-            now = datetime.datetime.now(time_zone).replace(
+            # Step in UTC: adding hours to a local time skips an hour when
+            # daylight saving time ends and repeats one when it starts.
+            now = _utcnow().astimezone(time_zone).replace(
                 minute=0, second=0, microsecond=0
-            )
+            ).astimezone(datetime.timezone.utc)
             times = [now + datetime.timedelta(hours=k) for k in range(range_start, range_stop)]
         else:
             if(range_stop is None):
