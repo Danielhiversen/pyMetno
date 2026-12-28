@@ -124,6 +124,8 @@ _INSTANT_NUMERIC_FIELDS = (
     "cloud_area_fraction_high",
 )
 _PERIOD_NUMERIC_FIELDS = (
+    "air_temperature_max",
+    "air_temperature_min",
     "precipitation_amount",
     "precipitation_amount_max",
     "precipitation_amount_min",
@@ -362,6 +364,16 @@ class MetWeatherData:
 
         for time_entry in self.data["properties"]["timeseries"]:
             timestamp = parse_datetime(time_entry["time"]).astimezone()
+            # Later in the forecast the entries are six hours apart, and the warmest
+            # or coldest hour can fall between two of them. A period that runs past
+            # midnight counts for the day that holds most of it, or for the first
+            # day if it is half and half.
+            period_middle = timestamp + datetime.timedelta(hours=3, seconds=-1)
+            if period_middle.astimezone().date() == day:
+                for param in ("air_temperature_max", "air_temperature_min"):
+                    temperature = get_data(param, [time_entry])
+                    if temperature is not None:
+                        daily_temperatures.append(temperature)
             if timestamp.date() != day:
                 # Only get time window for current day
                 continue
@@ -464,6 +476,8 @@ def get_data(param: str, data: List[dict]) -> Any:
                 new_state = next_hrs_summary[param]
 
             elif param in (
+                    "air_temperature_max",
+                    "air_temperature_min",
                     "precipitation_amount",
                     "precipitation_amount_max",
                     "precipitation_amount_min",
