@@ -67,5 +67,5 @@ The caller decides when to call again; no sleeps or retry loops are started.
 ## Tests
 
 ```sh
-uv run --no-project --with-requirements requirements-test.txt --with aiohttp --with async-timeout python -m pytest
+uv run --no-project --with-requirements requirements-test.txt --with aiohttp python -m pytest
 ```

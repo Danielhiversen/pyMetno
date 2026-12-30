@@ -8,7 +8,6 @@ from collections.abc import Mapping
 from typing import Any, List
 
 import aiohttp
-import async_timeout
 
 from .cache import CacheEntry
 from .exceptions import (
@@ -258,7 +257,7 @@ class MetWeatherData:
                 request_headers["If-Modified-Since"] = entry.last_modified
             response_headers = {}
             try:
-                async with async_timeout.timeout(TIMEOUT):
+                async with asyncio.timeout(TIMEOUT):
                     async with self._websession.get(
                         api_url, params=params, headers=request_headers
                     ) as response:
@@ -522,7 +521,7 @@ class AirQualityData:
         """Update data."""
         if self._last_update is None or datetime.datetime.now() - self._last_update > datetime.timedelta(3600):
             try:
-                async with async_timeout.timeout(10):
+                async with asyncio.timeout(10):
                     resp = await self._websession.get(
                         self._api_url, params=self._urlparams
                     )
