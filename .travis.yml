@@ -2,13 +2,13 @@ sudo: false
 matrix:
   fast_finish: true
   include:
-  - python: '3.5'
+  - python: '3.11'
     env: TOXENV=lint
 cache:
   directories:
   - "$HOME/.cache/pip"
 install:
-- pip install flake8 pylint xmltodict aiohttp async_timeout
+- pip install flake8 pylint xmltodict aiohttp
 language: python
 script:
 - flake8 metno --max-line-length=120
